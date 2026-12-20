@@ -4,10 +4,29 @@
 #include <QWidget>
 #include <QMediaPlayer>
 #include <QAudioOutput>
-
+#include <QVideoWidget>
+#include <QMouseEvent>
 namespace Ui {
 class VideoPlayer;
 }
+
+class CustomVideoWidget : public QVideoWidget
+{
+    Q_OBJECT
+public:
+    CustomVideoWidget(QWidget* parent = nullptr) : QVideoWidget(parent) {
+        setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    }
+
+signals:
+    void videoClicked();
+
+protected:
+    void mousePressEvent(QMouseEvent* event) {
+        if (event->button() == Qt::LeftButton)
+            emit videoClicked();
+    };
+};
 
 class VideoPlayer : public QWidget
 {

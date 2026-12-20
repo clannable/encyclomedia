@@ -2,6 +2,9 @@
 #include "ui_videoplayer.h"
 #include <QSettings>
 #include <QProxyStyle>
+#include <QToolTip>
+#include <QVideoWidget>
+#include <QMouseEvent>
 
 class PlayerSlideStyle : public QProxyStyle
 {
@@ -18,21 +21,29 @@ public:
     }
 };
 
+
+
 VideoPlayer::VideoPlayer(QWidget *parent)
     : QWidget(parent)
     , ui(new Ui::VideoPlayer), ignoreHours(false), repeat(false)
 {
     ui->setupUi(this);
+    CustomVideoWidget* videoWidget = new CustomVideoWidget();
+    ui->frame->layout()->addWidget(videoWidget);
     ui->progressSlider->setStyle(new PlayerSlideStyle());
     ui->volumeSlider->setStyle(new PlayerSlideStyle());
     player = new QMediaPlayer;
     audio = new QAudioOutput;
     sliderMove = -1;
     player->setAudioOutput(audio);
-    player->setVideoOutput(ui->videoWidget);
+    player->setVideoOutput(videoWidget);
+    connect(videoWidget, &CustomVideoWidget::videoClicked, this, &VideoPlayer::onTogglePlay);
     connect(ui->playButton, &QToolButton::clicked, this, &VideoPlayer::onTogglePlay);
     connect(ui->muteButton, &QPushButton::clicked, this, &VideoPlayer::onToggleMute);
     connect(ui->volumeSlider, &QSlider::valueChanged, this, &VideoPlayer::updateVolumeSlider);
+    connect(ui->volumeSlider, &QSlider::sliderMoved, this, [](int value) {
+        QToolTip::showText(QCursor::pos(), QString("%1\%").arg(value), nullptr);
+    });
     connect(player, &QMediaPlayer::durationChanged, this, &VideoPlayer::onDurationChange);
     connect(player, &QMediaPlayer::positionChanged, this, &VideoPlayer::updateVideoProgress);
     connect(player, &QMediaPlayer::playbackStateChanged, this, &VideoPlayer::onPlaybackStateChanged);
