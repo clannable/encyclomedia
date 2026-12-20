@@ -23,7 +23,7 @@ include(FetchContent)
 FetchContent_Declare(json URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz)
 FetchContent_MakeAvailable(json)
 
-set(app_icon_resource_windows "${CMAKE_CURRENT_SOURCE_DIR}/encyclomedia.rc")
+set(app_icon_resource_windows "${CMAKE_CURRENT_SOURCE_DIR}/tagviewer.rc")
 
 set(PROJECT_SOURCES
         include/tagnode.h
@@ -44,8 +44,8 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         MANUAL_FINALIZATION
         resources/icons.qrc
         resources/styles.qrc
+        tagviewer.rc
         ${PROJECT_SOURCES}
-        ${app_icon_resource_windows}
 
         include/pixmaplabel.h src/pixmaplabel.cpp
         include/replacewidget.h src/replacewidget.cpp
