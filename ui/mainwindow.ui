@@ -145,9 +145,6 @@
           <property name="indentation">
            <number>15</number>
           </property>
-          <property name="rootIsDecorated">
-           <bool>false</bool>
-          </property>
           <property name="sortingEnabled">
            <bool>false</bool>
           </property>
@@ -311,7 +308,7 @@
    </widget>
    <widget class="QMenu" name="menuTags">
     <property name="title">
-     <string>Tags</string>
+     <string>Entries</string>
     </property>
     <addaction name="a_newTag"/>
     <addaction name="separator"/>
@@ -356,7 +353,7 @@
     <bool>false</bool>
    </property>
    <property name="text">
-    <string>Change Tag Icon</string>
+    <string>Change Entry Icon</string>
    </property>
    <property name="shortcut">
     <string>Alt+I</string>
@@ -378,7 +375,7 @@
     <bool>false</bool>
    </property>
    <property name="text">
-    <string>New Tag...</string>
+    <string>New Entry...</string>
    </property>
    <property name="shortcut">
     <string>Ctrl+T</string>

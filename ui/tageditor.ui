@@ -206,7 +206,7 @@
       <bool>false</bool>
      </property>
      <property name="placeholderText">
-      <string>Enter a tag description...</string>
+      <string>Enter a description...</string>
      </property>
     </widget>
    </item>
@@ -359,10 +359,10 @@
          <cursorShape>PointingHandCursor</cursorShape>
         </property>
         <property name="toolTip">
-         <string>Edit tag</string>
+         <string>Edit Entry</string>
         </property>
         <property name="text">
-         <string>Edit Tag</string>
+         <string>Edit Entry</string>
         </property>
         <property name="icon">
          <iconset theme="QIcon::ThemeIcon::MailMessageNew"/>

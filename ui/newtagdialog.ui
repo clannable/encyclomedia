@@ -101,7 +101,7 @@
          </font>
         </property>
         <property name="text">
-         <string>Creating new tag in</string>
+         <string>Creating new entry in</string>
         </property>
         <property name="wordWrap">
          <bool>true</bool>

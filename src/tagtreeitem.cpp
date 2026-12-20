@@ -12,21 +12,10 @@ TagTreeItem::TagTreeItem(TagNode *node) : QTreeWidgetItem(), m_tag(node)
 }
 
 void TagTreeItem::refresh() {
-    if (m_tag->id() <= 0) {
-        QFont font = this->font(0);
-        font.setBold(true);
-        font.setPointSize(12);
-        setFont(0, font);
-        setText(0, "Tags");
-        setData(0, Qt::UserRole, 0);
-        setFlags(Qt::ItemIsSelectable | Qt::ItemIsDropEnabled | Qt::ItemIsEnabled);
-        setExpanded(true);
-    } else {
-        setText(0, QString::fromStdString(m_tag->key()));
-        setData(0, Qt::UserRole, m_tag->id());
-        setIcon(0, QIcon(QString::fromStdString(m_tag->icon())));
-        refreshFileIcons();
-    }
+    setText(0, QString::fromStdString(m_tag->key()));
+    setData(0, Qt::UserRole, m_tag->id());
+    setIcon(0, QIcon(QString::fromStdString(m_tag->icon())));
+    refreshFileIcons();
 }
 
 void TagTreeItem::setTag(TagNode *tag) { m_tag = tag; }

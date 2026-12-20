@@ -17,12 +17,8 @@ TagTree::TagTree(QWidget* parent) : QTreeWidget(parent) {
     header()->resizeSection(1, 20);
     header()->resizeSection(2, 20);
 
-    connect(addAction("Expand All Tags"), &QAction::triggered, this, &QTreeView::expandAll);
-    connect(addAction("Collapse All Tags"), &QAction::triggered, this, [this]() {
-        collapseAll();
-        m_rootItem->setExpanded(true);
-    });
-
+    connect(addAction("Expand All Entries"), &QAction::triggered, this, &QTreeView::expandAll);
+    connect(addAction("Collapse All Entries"), &QAction::triggered, this, &QTreeView::collapseAll);
     connect(this, &QTreeWidget::currentItemChanged, this, &TagTree::onItemSelected);
     connect(APP_STATE, &AppState::selectedTagChanged, this, &TagTree::setCurrentTag);
     connect(APP_STATE, &AppState::editModeChanged, this, &TagTree::onEditModeChanged);
@@ -35,43 +31,38 @@ QTreeWidgetItem* TagTree::findTag(int tagId) {
         if ((*it)->data(0, Qt::UserRole) == tagId) return *it;
         ++it;
     }
-    return m_rootItem;
+    return invisibleRootItem();
 }
 
 void TagTree::loadTags() {
     clear();
-    m_rootItem = nullptr;
     m_items.clear();
     if (m_rootNode)
         delete m_rootNode;
 
     m_rootNode = new TagNode();
-    m_rootItem = new TagTreeItem(m_rootNode);
-    addTopLevelItem(m_rootItem);
-
     for (const auto [id, tag] : TAGS)
         m_items[id] = new TagTreeItem(tag);
 
     for (const auto [id, item] : m_items.asKeyValueRange()) {
-        if (!item->tag()->parent())
-            m_rootItem->addChild(item);
+        if (!item->tag()->parent()) {
+            addTopLevelItem(item);
+            item->tag()->setParent(m_rootNode);
+        }
         else
             m_items[item->tag()->parent()->id()]->addChild(item);
     }
 
-    m_items[0] = m_rootItem;
     TAGS[0] = m_rootNode;
     ICON_LIST->sort();
     ICON_LIST->unique();
 
     this->header()->resizeSection(1, 24);
     this->header()->resizeSection(2, 24);
-
-    m_rootItem->setExpanded(true);
 }
 
 json TagTree::toJson() {
-    return dynamic_cast<TagTreeItem*>(topLevelItem(0))->tag()->toJson();
+    return m_rootNode->toJson();
 }
 
 void TagTree::newTag(int id) {
@@ -95,8 +86,10 @@ void TagTree::addTag(int parentId, TagNode *tag) {
     m_items[tag->id()] = new TagTreeItem(tag);
     if (parentId > 0)
         m_items[parentId]->addChild(m_items[tag->id()]);
-    else
-        m_rootItem->addChild(m_items[tag->id()]);
+    else {
+        addTopLevelItem(m_items[tag->id()]);
+        tag->setParent(m_rootNode);
+    }
 
     sortItems(0, Qt::AscendingOrder);
     emit tagsChanged();
@@ -108,10 +101,10 @@ void TagTree::addTag(int parentId, TagNode *tag) {
 
 void TagTree::onRemoveTag(int id) {
 
-    if (QMessageBox::question(this, "Remove Tag",
-        "Are you sure you want to remove the tag \"" +
+    if (QMessageBox::question(this, "Remove Entry",
+        "Are you sure you want to remove the entry \"" +
         QString::fromStdString(TAGS[id]->key()) +
-        "\"? This will also remove all sub-tags inside this tag.") == QMessageBox::Yes)
+        "\"? This will also remove all items inside this entry.") == QMessageBox::Yes)
     {
         if (APP_STATE->selectedTag()->id() == id) {
             setCurrentItem(nullptr);
@@ -140,8 +133,8 @@ void TagTree::filterTree(QString search) {
     if (search.trimmed().isEmpty()) {
         resetTagVisibility();
     } else {
-        for (int i = 0; i < m_rootItem->childCount(); i++)
-            filterTags(search, m_rootItem->child(i));
+        for (int i = 0; i < topLevelItemCount(); i++)
+            filterTags(search, topLevelItem(i));
     }
 }
 
@@ -174,7 +167,6 @@ void TagTree::collapseRecursive(QTreeWidgetItem* item) {
         (*it)->setExpanded(false);
         ++it;
     }
-    if (item == m_rootItem) item->setExpanded(true);
 }
 
 void TagTree::onItemDoubleClicked(QTreeWidgetItem* item, int column) {
@@ -205,15 +197,14 @@ void TagTree::dropEvent(QDropEvent *event) {
         return;
     }
     QTreeWidgetItem* dest = itemAt(event->position().toPoint());
-    if (!dest) dest = m_rootItem;
     int id = QVariant(event->mimeData()->data("application/x-tag-id")).toInt();
     // Do nothing when the drop occurs over the selected tag itself
-    if (dest->data(0, Qt::UserRole).toInt() == id) {
+    if (dest && dest->data(0, Qt::UserRole).toInt() == id) {
         event->ignore();
         return;
     }
     // Confirm move to catch cases of accidental dragging
-    if (QMessageBox::question(this, "Move tag",
+    if (QMessageBox::question(this, "Move entry",
         "Move \"" + QString::fromStdString(TAGS[id]->key()) + "\" here?") != QMessageBox::Yes)
     {
         event->ignore();
@@ -221,8 +212,9 @@ void TagTree::dropEvent(QDropEvent *event) {
     }
     // Move the dragged widget item to its new parent and update the related TagNode
     m_items[id]->parent()->removeChild(m_items[id]);
-    if (dest == m_rootItem) {
-        m_rootItem->addChild(m_items[id]);
+    if (!dest) {
+        addTopLevelItem(m_items[id]);
+        TAGS[id]->setParent(m_rootNode);
         // Reset the "replaces parent" flag whenever a tag moves
         TAGS[id]->setParentRelation(TagNode::None);
     }
@@ -278,22 +270,21 @@ void TagTree::contextMenuEvent(QContextMenuEvent *event) {
     QMenu *menu = new QMenu(this);
     menu->setAttribute(Qt::WA_DeleteOnClose);
     // Bind the new tag action to use the selected tag (or root if one was not clicked on) as the created tag's parent
-    connect(menu->addAction("New Tag..."), &QAction::triggered,
+    connect(menu->addAction("New Entry..."), &QAction::triggered,
             this, [id, this] { newTag(id); });
 
-    const bool validTagSelected = item && item != m_rootItem;
     // Only show the remove option if a non-root tag was clicked on and edit mode is enabled.
-    if (validTagSelected && !APP_STATE->editModeEnabled())
+    if (item && !APP_STATE->editModeEnabled())
         connect(menu->addAction("Remove \"" + item->text(0) + "\""), &QAction::triggered,
                 this, [id, this] { onRemoveTag(id); });
 
     menu->addSeparator();
 
     // If a non-root tag was selected, add the expand/collapse actions bound to the selected tag.
-    if (validTagSelected && m_items[id]->childCount()) {
-        connect(menu->addAction("Expand Selected Tag"), &QAction::triggered,
+    if (item && m_items[id]->childCount()) {
+        connect(menu->addAction("Expand Selected Entry"), &QAction::triggered,
                 this, [item, this] { expandRecursively(indexFromItem(item)); });
-        connect(menu->addAction("Collapse Selected Tag Recursively"), &QAction::triggered,
+        connect(menu->addAction("Collapse Selected Entry Recursively"), &QAction::triggered,
                 this, [item, this] { collapseRecursive(item); });
     }
     // Always add the expand/collapse all actions

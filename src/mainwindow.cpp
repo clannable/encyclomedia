@@ -41,7 +41,7 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
     // Load user app settings
-    QSettings settings("MyApp","Tag Viewer");
+    QSettings settings("MyApp","Encyclomedia");
     AUTOSAVE_ENABLED = settings.value("autosave", true).toBool();
     HIDE_EMPTY_LISTS = settings.value("hideEmptySubLists", false).toBool();
 
@@ -81,7 +81,7 @@ MainWindow::MainWindow(QWidget *parent)
 
 MainWindow::~MainWindow()
 {
-    QSettings settings("MyApp","Tag Viewer");
+    QSettings settings("MyApp","Encyclomedia");
     settings.setValue("geometry", saveGeometry());
     settings.setValue("layout", ui->splitter->saveState());
     settings.setValue("autosave", AUTOSAVE_ENABLED);
@@ -99,7 +99,7 @@ void MainWindow::newJson() {
         this,
         "Select where to save JSON file",
         m_jsonFilePath.isEmpty() ? "" : QFileInfo(m_jsonFilePath).dir().absolutePath(),
-        "Tag Dictionary (*.json)"
+        "Dictionary File (*.json)"
         );
     if (!m_jsonFilePath.isEmpty()) {
         std::ofstream of(m_jsonFilePath.toStdString());
@@ -121,7 +121,7 @@ void MainWindow::openJson() {
     QString filePath = QFileDialog::getOpenFileName(this,
         "Select JSON file",
         m_jsonFilePath.isEmpty() ? "" : QFileInfo(m_jsonFilePath).dir().absolutePath(),
-        "Tag Dictionary (*.json)");
+        "Dictionary File (*.json)");
     if (!filePath.isEmpty()) {
         m_jsonFilePath = filePath;
         pushToRecent();
@@ -236,12 +236,12 @@ void MainWindow::reloadJson() {
         ui->tagTree->loadTags();
         ui->tagTree->sortByColumn(0, Qt::AscendingOrder);
         ui->a_newTag->setEnabled(true);
-        setWindowTitle("Tag Dictionary - " + QFileInfo(m_jsonFilePath).fileName());
+        setWindowTitle("Encyclomedia - " + QFileInfo(m_jsonFilePath).fileName());
     } catch (std::exception e) {
         QMessageBox::critical(this, "An error has occurred", "Error loading dictionary");
         ui->tagTree->clear();
         ui->a_newTag->setEnabled(false);
-        setWindowTitle("Tag Dictionary");
+        setWindowTitle("Encyclomedia");
     }
 
     if (f->is_open())
@@ -262,7 +262,7 @@ void MainWindow::pushToRecent() {
 
     m_recentFiles.push_front(m_jsonFilePath);
 
-    QSettings settings("MyApp","Tag Viewer");
+    QSettings settings("MyApp","Encyclomedia");
     settings.setValue("data/recentFiles", m_recentFiles);
     settings.setValue("data/lastOpened", m_jsonFilePath);
 

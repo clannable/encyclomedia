@@ -47,13 +47,13 @@ TagEditor::TagEditor(QWidget *parent)
     u_excludesList = new TagList();
 
     QVBoxLayout* layout = static_cast<QVBoxLayout*>(ui->listContainer->layout());
-    lists.append(new TagListContainer("Required Tags", u_requiredList));
+    lists.append(new TagListContainer("Requires", u_requiredList));
     layout->addWidget(lists[0], 1);
     lists.append(new TagListContainer("Excludes", u_excludesList));
     layout->addWidget(lists[1], 1);
-    lists.append(new TagListContainer("Frequently Tagged With", u_frequentList));
+    lists.append(new TagListContainer("Frequently Used With", u_frequentList));
     layout->addWidget(lists[2], 1);
-    lists.append(new TagListContainer("Related Tags", u_relatedList));
+    lists.append(new TagListContainer("Related Entries", u_relatedList));
     layout->addWidget(lists[3], 1);
 
     // static_cast<QVBoxLayout*>(ui->scrollArea->widget()->layout())->insertStretch(0, 1);
@@ -122,7 +122,7 @@ void TagEditor::onEditModeChange(bool editModeEnabled) {
         ? QIcon::ThemeIcon::EditClear
         : QIcon::ThemeIcon::MailMessageNew
     ));
-    ui->editButton->setText(editModeEnabled ? "Cancel" : "Edit Tag");
+    ui->editButton->setText(editModeEnabled ? "Cancel" : "Edit Entry");
 
     ui->description->setHidden(editModeEnabled);
     ui->descriptionEditor->setHidden(!editModeEnabled);

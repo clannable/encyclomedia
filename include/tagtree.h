@@ -45,7 +45,6 @@ signals:
 
 private:
     TagNode* m_rootNode = nullptr;
-    TagTreeItem* m_rootItem = nullptr;
     QMap<int, TagTreeItem*> m_items;
     void createChildren(TagTreeItem* item, TagNode *node);
     bool filterTags(QString search, QTreeWidgetItem *node);

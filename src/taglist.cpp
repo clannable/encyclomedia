@@ -66,6 +66,7 @@ TagList::TagList(QWidget* parent) : QTreeWidget(parent) {
     a_or->setCheckable(true);
     a_or->setData(Modifier::OR);
     addAction(a_or);
+
     QAction* a_sep = new QAction("Separator");
     a_sep->setCheckable(true);
     addAction(a_sep);
@@ -78,7 +79,7 @@ TagList::TagList(QWidget* parent) : QTreeWidget(parent) {
         this->setModifier(m_contextItem, static_cast<Modifier>(action->data().toInt()));
     });
 
-    QAction* toggleAction = addAction("Include sub-tags");
+    QAction* toggleAction = addAction("Include sub-entries");
     toggleAction->setCheckable(true);
     connect(toggleAction, &QAction::toggled, this, [this](bool checked) { toggleIncludeSubtags(m_contextItem, checked); });
     connect(addAction("Remove item"), &QAction::triggered, this, [this]() { delete m_contextItem; });
@@ -140,9 +141,6 @@ void TagList::onEditModeChanged(bool editModeEnabled) {
     setDragEnabled(editModeEnabled);
     setDropIndicatorShown(editModeEnabled);
     setDragDropMode(editModeEnabled ? DragDropMode::DragDrop : DragDropMode::NoDragDrop);
-    // setStyleSheet(editModeEnabled
-    //     ? "TagList { background-color: #eeeeee; border: 1px solid #777777; border-radius: 4px; }"
-    //     : "");
     if (editModeEnabled) {
         show();
         setFixedHeight(max(65, (21*(topLevelItemCount()+1))+2));

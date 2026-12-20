@@ -48,9 +48,9 @@ void NewTagDialog::setTag(int id) {
         ui->iconButton->setIcon(QIcon(m_icon));
         QString path = QString::fromStdString(tag->getFullPath());
         if (path.isEmpty()) path = "/";
-        ui->titleLabel->setText("Creating new tag in \"" + path + "\"");
+        ui->titleLabel->setText("Creating new entry in \"" + path + "\"");
     } else {
-        ui->titleLabel->setText("Creating new tag in \"/\"");
+        ui->titleLabel->setText("Creating new entry in \"/\"");
     }
 }
 
