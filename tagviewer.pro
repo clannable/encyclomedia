@@ -3,7 +3,7 @@
 ######################################################################
 
 TEMPLATE = app
-TARGET = tagviewer
+TARGET = encyclomedia
 INCLUDEPATH += include
 UI_DIR = ui
 

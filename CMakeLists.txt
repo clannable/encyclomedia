@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(tagviewer VERSION 0.1 LANGUAGES CXX)
+project(encyclomedia VERSION 0.1 LANGUAGES CXX)
 
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
@@ -23,7 +23,7 @@ include(FetchContent)
 FetchContent_Declare(json URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz)
 FetchContent_MakeAvailable(json)
 
-set(app_icon_resource_windows "${CMAKE_CURRENT_SOURCE_DIR}/tagviewer.rc")
+set(app_icon_resource_windows "${CMAKE_CURRENT_SOURCE_DIR}/encyclomedia.rc")
 
 set(PROJECT_SOURCES
         include/tagnode.h
@@ -35,13 +35,12 @@ set(PROJECT_SOURCES
         src/mainwindow.cpp
         include/mainwindow.h
         ui/mainwindow.ui
-
 )
 
 
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
 
-    qt_add_executable(tagviewer
+    qt_add_executable(encyclomedia
         MANUAL_FINALIZATION
         resources/icons.qrc
         resources/styles.qrc
@@ -75,23 +74,23 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
 endif()
 
 
-target_include_directories(tagviewer PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_link_libraries(tagviewer PRIVATE
+target_include_directories(encyclomedia PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(encyclomedia PRIVATE
     Qt6::Widgets
     Qt6::Multimedia
     Qt6::MultimediaWidgets
     nlohmann_json::nlohmann_json
 )
-target_link_libraries(tagviewer PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
-target_link_libraries(tagviewer PRIVATE Qt${QT_VERSION_MAJOR}::Core)
-target_link_libraries(tagviewer PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
+target_link_libraries(encyclomedia PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
+target_link_libraries(encyclomedia PRIVATE Qt${QT_VERSION_MAJOR}::Core)
+target_link_libraries(encyclomedia PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
 # If you are developing for iOS or macOS you should consider setting an
 # explicit, fixed bundle identifier manually though.
 if(${QT_VERSION} VERSION_LESS 6.1.0)
-  set(BUNDLE_ID_OPTION MACOSX_BUNDLE_GUI_IDENTIFIER com.example.tagviewer)
+  set(BUNDLE_ID_OPTION MACOSX_BUNDLE_GUI_IDENTIFIER com.example.encyclomedia)
 endif()
-set_target_properties(tagviewer PROPERTIES
+set_target_properties(encyclomedia PROPERTIES
     ${BUNDLE_ID_OPTION}
     MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
@@ -100,12 +99,12 @@ set_target_properties(tagviewer PROPERTIES
 )
 
 include(GNUInstallDirs)
-install(TARGETS tagviewer
+install(TARGETS encyclomedia
     BUNDLE DESTINATION .
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
 if(QT_VERSION_MAJOR EQUAL 6)
-    qt_finalize_executable(tagviewer)
+    qt_finalize_executable(encyclomedia)
 endif()
