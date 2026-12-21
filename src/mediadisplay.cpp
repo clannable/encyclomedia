@@ -152,6 +152,7 @@ void MediaDisplay::insertFile(QString filePath) {
         static_cast<FileListWidget*>(u_displayWidget)->addFile(filePath);
     else {
         showFile(m_files.length()-1);
+        ui->fileNav->show();
         ui->fileNav->setSelected(ui->fileNav->addFile(filePath));
     }
 
