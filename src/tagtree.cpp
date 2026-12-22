@@ -249,8 +249,9 @@ void TagTree::dragMoveEvent(QDragMoveEvent *event) {
 
     QTreeWidgetItem *dest = itemAt(event->position().toPoint());
     int dId = !dest ? 0 : dest->data(0, Qt::UserRole).toInt();
+    int pId = TAGS[id]->parent() ? TAGS[id]->parent()->id() : 0;
     // If the tag being dragged is over that tag's parent or itself, do not allow the drop
-    if (dId == id || dId == m_items[id]->parent()->data(0, Qt::UserRole).toInt())
+    if (dId == id || dId == pId)
         event->ignore();
     else
         event->accept();
